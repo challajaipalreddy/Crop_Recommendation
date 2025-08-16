@@ -1,0 +1,10 @@
+[
+  {
+    "timestamp": "2025-08-05T20:27:51.733994",
+    "crop_recommended": "rice",
+    "farmer_rating": 4,
+    "feedback_text": "Great recommendation!",
+    "soil_params": {},
+    "was_helpful": true
+  }
+]

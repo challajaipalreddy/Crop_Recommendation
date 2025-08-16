@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌾 AgriSmart AI - Intelligent Crop Recommendation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --danger-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --dark-bg: #1a1a2e;
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --text-light: #ffffff;
+            --text-dark: #2c3e50;
+            --border-radius: 20px;
+            --shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.8rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin: 2rem auto;
+            padding: 3rem;
+            max-width: 1400px;
+            position: relative;
+            z-index: 2;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: #6c757d;
+            margin-bottom: 2rem;
+            font-weight: 400;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .feature-badges {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .feature-badge {
+            background: var(--success-gradient);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        .form-label {
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 0.75rem;
+            display: block;
+            font-size: 1.1rem;
+        }
+
+        .input-group {
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 1rem 1rem 1rem 3.5rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            font-weight: 500;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.3rem rgba(102, 126, 234, 0.15);
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #667eea;
+            z-index: 10;
+            font-size: 1.2rem;
+        }
+
+        .range-info {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .submit-btn {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 50px;
+            padding: 1.2rem 4rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+            color: white;
+        }
+
+        .result-card {
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            margin-top: 2rem;
+            animation: slideInUp 0.8s ease-out;
+        }
+
+        .crop-image {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .result-card:hover .crop-image {
+            transform: scale(1.05);
+        }
+
+        .result-content {
+            padding: 2.5rem;
+        }
+
+        .result-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .alert {
+            border-radius: 15px;
+            border: none;
+            font-weight: 600;
+            padding: 1.5rem;
+        }
+
+        .alert-danger {
+            background: var(--danger-gradient);
+            color: white;
+        }
+
+        .alert-success {
+            background: var(--success-gradient);
+            color: white;
+        }
+
+        .parameter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .floating-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .shape:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+            
+            .page-title {
+                font-size: 2.5rem;
+            }
+            
+            .parameter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Floating Shapes -->
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-seedling me-2"></i>AgriSmart AI
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#"><i class="fas fa-home me-1"></i>Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fas fa-chart-line me-1"></i>Analytics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fas fa-info-circle me-1"></i>About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="fas fa-envelope me-1"></i>Contact</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="main-container">
+            <div class="hero-section">
+                <h1 class="page-title">
+                    <i class="fas fa-seedling me-3"></i>AgriSmart AI
+                </h1>
+                <p class="subtitle">
+                    Advanced Machine Learning-Powered Crop Recommendation System
+                </p>
+                <div class="feature-badges">
+                    <span class="feature-badge"><i class="fas fa-brain me-1"></i>AI-Powered</span>
+                    <span class="feature-badge"><i class="fas fa-chart-line me-1"></i>Data-Driven</span>
+                    <span class="feature-badge"><i class="fas fa-leaf me-1"></i>Smart Farming</span>
+                    <span class="feature-badge"><i class="fas fa-globe me-1"></i>Global Data</span>
+                </div>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="stats-section">
+                <div class="stat-card">
+                    <div class="stat-number">22</div>
+                    <div class="stat-label">Crop Types</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">7</div>
+                    <div class="stat-label">Parameters</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">99%</div>
+                    <div class="stat-label">Accuracy</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">ML</div>
+                    <div class="stat-label">Powered</div>
+                </div>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-danger" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <div class="form-card">
+                <div class="d-flex justify-content-end mb-3">
+                    <a class="btn btn-outline-primary btn-sm" href="/sign">
+                        <i class="fas fa-hands"></i> Use Sign Language
+                    </a>
+                </div>
+                <form action="/predict" method="POST" id="cropForm">
+                    <div class="parameter-grid">
+                        <!-- Nitrogen -->
+                        <div class="input-group">
+                            <label class="form-label">
+                                <i class="fas fa-atom me-2"></i>Nitrogen (N)
+                            </label>
+                            <div class="position-relative">
+                                <i class="fas fa-leaf input-icon"></i>
+                                <input type="number" 
+                                       id="Nitrogen" 
+                                       name="Nitrogen" 
+                                       class="form-control" 
+                                       placeholder="Enter Nitrogen content"
+                                       min="{{ parameter_ranges.Nitrogen.min }}" 
+                                       max="{{ parameter_ranges.Nitrogen.max }}" 
+                                       step="0.1" 
+                                       required>
+                            </div>
+                            <div class="range-info">
+                                <i class="fas fa-info-circle"></i>
+                                Range: {{ parameter_ranges.Nitrogen.min }} - {{ parameter_ranges.Nitrogen.max }} {{ parameter_ranges.Nitrogen.unit }}
+                            </div>
+                        </div>
+
+                        <!-- Phosphorus -->
+                        <div class="input-group">
+                            <label class="form-label">
+                                <i class="fas fa-atom me-2"></i>Phosphorus (P)
+                            </label>
+                            <div class="position-relative">
+                                <i class="fas fa-leaf input-icon"></i>
+                                <input type="number" 
+                                       id="Phosporus" 
+                                       name="Phosporus" 
+                                       class="form-control" 
+                                       placeholder="Enter Phosphorus content"
+                                       min="{{ parameter_ranges.Phosporus.min }}" 
+                                       max="{{ parameter_ranges.Phosporus.max }}" 
+                                       step="0.1" 
+                                       required>
+                            </div>
+                            <div class="range-info">
+                                <i class="fas fa-info-circle"></i>
+                                Range: {{ parameter_ranges.Phosporus.min }} - {{ parameter_ranges.Phosporus.max }} {{ parameter_ranges.Phosporus.unit }}
+                            </div>
+                        </div>
+
+                        <!-- Potassium -->
+                        <div class="input-group">
+                            <label class="form-label">
+                                <i class="fas fa-atom me-2"></i>Potassium (K)
+                            </label>
+                            <div class="position-relative">
+                                <i class="fas fa-leaf input-icon"></i>
+                                <input type="number" 
+                                       id="Potassium" 
+                                       name="Potassium" 
+                                       class="form-control" 
+                                       placeholder="Enter Potassium content"
+                                       min="{{ parameter_ranges.Potassium.min }}" 
+                                       max="{{ parameter_ranges.Potassium.max }}" 
+                                       step="0.1" 
+                                       required>
+                            </div>
+                            <div class="range-info">
+                                <i class="fas fa-info-circle"></i>
+                                Range: {{ parameter_ranges.Potassium.min }} - {{ parameter_ranges.Potassium.max }} {{ parameter_ranges.Potassium.unit }}
+                            </div>
+                        </div>
+
+                        <!-- Temperature -->
+                        <div class="input-group">
+                            <label class="form-label">
+                                <i class="fas fa-thermometer-half me-2"></i>Temperature
+                            </label>
+                            <div class="position-relative">
+                                <i class="fas fa-thermometer-half input-icon"></i>
+                                <input type="number" 
+                                       id="Temperature" 
+                                       name="Temperature" 
+                                       class="form-control" 
+                                       placeholder="Enter Temperature"
+                                       min="{{ parameter_ranges.Temperature.min }}" 
+                                       max="{{ parameter_ranges.Temperature.max }}" 
+                                       step="0.1" 
+                                       required>
+                            </div>
+                            <div class="range-info">
+                                <i class="fas fa-info-circle"></i>
+                                Range: {{ parameter_ranges.Temperature.min }} - {{ parameter_ranges.Temperature.max }} {{ parameter_ranges.Temperature.unit }}
+                            </div>
+                        </div>
+
+                        <!-- Humidity -->
+                        <div class="input-group">
+                            <label class="form-label">
+                                <i class="fas fa-tint me-2"></i>Humidity
+                            </label>
+                            <div class="position-relative">
+                                <i class="fas fa-tint input-icon"></i>
+                                <input type="number" 
+                                       id="Humidity" 
+                                       name="Humidity" 
+                                       class="form-control" 
+                                       placeholder="Enter Humidity"
+                                       min="{{ parameter_ranges.Humidity.min }}" 
+                                       max="{{ parameter_ranges.Humidity.max }}" 
+                                       step="0.1" 
+                                       required>
+                            </div>
+                            <div class="range-info">
+                                <i class="fas fa-info-circle"></i>
+                                Range: {{ parameter_ranges.Humidity.min }} - {{ parameter_ranges.Humidity.max }} {{ parameter_ranges.Humidity.unit }}
+                            </div>
+                        </div>
+
+                        <!-- pH -->
+                        <div class="input-group">
+                            <label class="form-label">
+                                <i class="fas fa-flask me-2"></i>pH Level
+                            </label>
+                            <div class="position-relative">
+                                <i class="fas fa-flask input-icon"></i>
+                                <input type="number" 
+                                       id="Ph" 
+                                       name="Ph" 
+                                       class="form-control" 
+                                       placeholder="Enter pH value"
+                                       min="{{ parameter_ranges.Ph.min }}" 
+                                       max="{{ parameter_ranges.Ph.max }}" 
+                                       step="0.1" 
+                                       required>
+                            </div>
+                            <div class="range-info">
+                                <i class="fas fa-info-circle"></i>
+                                Range: {{ parameter_ranges.Ph.min }} - {{ parameter_ranges.Ph.max }} {{ parameter_ranges.Ph.unit }}
+                            </div>
+                        </div>
+
+                        <!-- Rainfall -->
+                        <div class="input-group">
+                            <label class="form-label">
+                                <i class="fas fa-cloud-rain me-2"></i>Rainfall
+                            </label>
+                            <div class="position-relative">
+                                <i class="fas fa-cloud-rain input-icon"></i>
+                                <input type="number" 
+                                       id="Rainfall" 
+                                       name="Rainfall" 
+                                       class="form-control" 
+                                       placeholder="Enter Rainfall"
+                                       min="{{ parameter_ranges.Rainfall.min }}" 
+                                       max="{{ parameter_ranges.Rainfall.max }}" 
+                                       step="0.1" 
+                                       required>
+                            </div>
+                            <div class="range-info">
+                                <i class="fas fa-info-circle"></i>
+                                Range: {{ parameter_ranges.Rainfall.min }} - {{ parameter_ranges.Rainfall.max }} {{ parameter_ranges.Rainfall.unit }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-5">
+                        <button type="submit" class="btn submit-btn">
+                            <i class="fas fa-magic me-2"></i>Get AI Recommendation
+                        </button>
+                    </div>
+                </form>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p><i class="fas fa-cog fa-spin me-2"></i>Analyzing your parameters with AI...</p>
+                </div>
+            </div>
+
+        <!-- Result Card -->
+        {% if result %}
+            <div class="result-card">
+            <img src="{{ url_for('static', filename='crops/' + crop_name + '.jpg') }}" 
+                 class="crop-image" 
+                 alt="{{ crop_name }}" 
+                 data-fallback="{{ url_for('static', filename='default-crop.jpg') }}"
+                 onerror="this.onerror=null; this.src=this.dataset.fallback;">
+                <div class="result-content">
+                    <h3 class="result-title">
+                        <i class="fas fa-star"></i>AI Recommendation
+                    </h3>
+                    <p class="mb-4" style="font-size: 1.2rem; font-weight: 600;">{{ result }}</p>
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        This recommendation is powered by advanced machine learning algorithms analyzing your soil and climate parameters.
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Prefill from sign-language page values if available
+        (function(){
+            try {
+                const saved = localStorage.getItem('csr_sign_values');
+                if (!saved) return;
+                const vals = JSON.parse(saved);
+                const ids = ['Nitrogen','Phosporus','Potassium','Temperature','Humidity','Ph','Rainfall'];
+                for (const id of ids) {
+                    const el = document.getElementById(id);
+                    if (el && typeof vals[id] !== 'undefined') el.value = vals[id];
+                }
+            } catch(e) {}
+        })();
+
+        // Form validation and loading animation
+        document.getElementById('cropForm').addEventListener('submit', function() {
+            document.getElementById('loading').style.display = 'block';
+        });
+
+        // Real-time validation with enhanced visual feedback
+        const inputs = document.querySelectorAll('input[type="number"]');
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                const min = parseFloat(this.min);
+                const max = parseFloat(this.max);
+                const value = parseFloat(this.value);
+                
+                if (value < min || value > max) {
+                    this.style.borderColor = '#fa709a';
+                    this.style.backgroundColor = '#fff5f5';
+                    this.style.boxShadow = '0 0 0 0.2rem rgba(250, 112, 154, 0.25)';
+                } else {
+                    this.style.borderColor = '#43e97b';
+                    this.style.backgroundColor = '#f8fff9';
+                    this.style.boxShadow = '0 0 0 0.2rem rgba(67, 233, 123, 0.25)';
+                }
+            });
+        });
+
+        // Add smooth scrolling and enhanced interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add parallax effect to floating shapes
+            window.addEventListener('scroll', function() {
+                const scrolled = window.pageYOffset;
+                const shapes = document.querySelectorAll('.shape');
+                shapes.forEach((shape, index) => {
+                    const speed = 0.5 + (index * 0.1);
+                    shape.style.transform = `translateY(${scrolled * speed}px)`;
+                });
+            });
+        });
+    </script>
+</body>
+</html>
